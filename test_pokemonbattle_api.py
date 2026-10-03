@@ -3,11 +3,15 @@ import requests
 import pytest
 
 BASE_URL = 'https://api.pokemonbattle.ru/v2/'
-
+AUTH_HEADER = {'trainer_token': 'c61e42d0aeaaf3427ad1f4aed89eb77e'}
+my_trainer_id = '68680'
+my_name = "Vladislava"
+random_trainer_id = '68641'
 
 @pytest.fixture(scope='session')
 def api_session():
     with requests.Session() as session:
+        session.headers.update(AUTH_HEADER)
         yield session
 
 class TestTrainersGet:
@@ -27,20 +31,17 @@ class TestTrainersGet:
             assert i['city'].lower() == city.lower()
 
     def test_positive_get_trainer_by_id(self,api_session):
-        id = '68680'
-        name = "Vladislava"
-
         response = api_session.get(
-            BASE_URL + 'trainers/' + id
+            BASE_URL + 'trainers/' + my_trainer_id
         )
 
         body = response.json()
 
         assert response.status_code == HTTPStatus.OK
 
-        assert body['id'] == id
+        assert body['id'] == my_trainer_id
 
-        assert body['trainer_name'] == name
+        assert body['trainer_name'] == my_name
 
     def test_negative_get_trainer_by_id(self,api_session):
         id = '-100'
@@ -75,4 +76,75 @@ class TestTrainersGet:
             assert int(body['data'][i]['level']) >= int(body['data'][i + 1][
                 'level'])
 
+# Задание 3
 
+def pokemons_knockout(api_session):
+    response_before_knockout = api_session.get(
+        BASE_URL + 'pokemons',
+        params={'trainer_id': my_trainer_id}
+    )
+
+    body = response_before_knockout.json()
+
+    if len(body) > 2:
+        for i in body['data']:
+            if i['status'] == 1:
+                api_session.post(
+                    BASE_URL + 'pokemons/knockout',
+                    json = {"pokemon_id": i['id']}
+                )
+
+    response_after_knockout = api_session.get(
+        BASE_URL + 'pokemons',
+        params={'trainer_id': my_trainer_id}
+    )
+
+    body = response_after_knockout.json()
+
+    if len(body) > 2:
+        for i in body['data']:
+            assert i['status'] == 0
+
+def create_new_pokemon(api_session):
+    res = api_session.post(
+        BASE_URL + 'pokemons',
+        json = {
+            "name": "Маракеш",
+            "photo_id": -1
+        }
+    )
+
+    body = res.json()
+
+    assert res.status_code == HTTPStatus.CREATED
+
+    id_pokemon = body['id']
+
+    return id_pokemon
+
+
+def test_change_pokemon_name(api_session):
+    pokemons_knockout(api_session)
+    new_pokemon_id = create_new_pokemon(api_session)
+
+    response = api_session.patch(
+        BASE_URL + 'pokemons',
+        json = {
+            "pokemon_id": new_pokemon_id,
+            "name": "Касабланка"
+        }
+    )
+
+    body = response.json()
+
+    assert response.status_code == HTTPStatus.OK
+
+    assert body['message'] == "Информация о покемоне обновлена"
+
+    response = api_session.get(
+        BASE_URL + 'pokemons/' + new_pokemon_id,
+    )
+
+    body = response.json()
+
+    assert body['name'] == 'Касабланка'
