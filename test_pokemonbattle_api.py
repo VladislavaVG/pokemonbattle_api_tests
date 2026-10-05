@@ -1,20 +1,12 @@
 from http import HTTPStatus
-import requests
+
 import pytest
 
-BASE_URL = 'https://api.pokemonbattle.ru/v2/'
-AUTH_HEADER = {'trainer_token': 'c61e42d0aeaaf3427ad1f4aed89eb77e'}
-my_trainer_id = '68680'
-my_name = "Vladislava"
-random_trainer_id = '68641'
-
-@pytest.fixture(scope='session')
-def api_session():
-    with requests.Session() as session:
-        session.headers.update(AUTH_HEADER)
-        yield session
+from data.api_constants import *
+from config.api_config import BASE_URL
 
 class TestTrainersGet:
+    @pytest.mark.positive
     def test_get_trainers_by_city(self,api_session):
         city = "Tokyo"
 
@@ -30,6 +22,7 @@ class TestTrainersGet:
         for i in body['data']:
             assert i['city'].lower() == city.lower()
 
+    @pytest.mark.positive
     def test_positive_get_trainer_by_id(self,api_session):
         response = api_session.get(
             BASE_URL + 'trainers/' + my_trainer_id
@@ -41,6 +34,7 @@ class TestTrainersGet:
         assert body['id'] == my_trainer_id
         assert body['trainer_name'] == my_name
 
+    @pytest.mark.negative
     def test_negative_get_trainer_by_id(self,api_session):
         id = '-100'
 
@@ -53,6 +47,8 @@ class TestTrainersGet:
         assert response.status_code == HTTPStatus.NOT_FOUND
         assert body['message'] == 'Тренер отсутствует'
 
+    @pytest.mark.skip('Просто так надо по заданию')
+    @pytest.mark.positive
     def test_get_trainers_by_city_sorted_by_desc_level(self, api_session):
         city = "Tokyo"
 
@@ -121,7 +117,7 @@ class TestChangePokemonName:
 
         return id_pokemon
 
-
+    @pytest.mark.positive
     def test_change_pokemon_name(self, api_session):
         self.pokemons_knockout(api_session)
         new_pokemon_id = self.create_new_pokemon(api_session)
