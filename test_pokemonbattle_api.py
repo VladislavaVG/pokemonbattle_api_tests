@@ -1,9 +1,14 @@
+# validate - проверка ответа на соответствие схеме (yaml схеме в моем случае)
+
 from http import HTTPStatus
 
 import pytest
+from jsonschema import validate
+from deepdiff import DeepDiff
 
 from data.api_constants import *
 from config.api_config import BASE_URL
+from helpers.file_helpers import load_yaml
 
 class TestTrainersGet:
     @pytest.mark.positive
@@ -143,3 +148,88 @@ class TestChangePokemonName:
 
         assert response.status_code == HTTPStatus.OK
         assert body['name'] == 'Бангкок'
+
+
+class TestBattle:
+    def test_get_list_of_battles(self, api_session):
+        response = api_session.get(
+            BASE_URL + 'battle'
+        )
+
+        assert response.status_code == HTTPStatus.OK
+
+        body = response.json()
+        template = load_yaml("list_of_battles.yml")
+        validate(body, template)
+
+
+class TestAchievements:
+    def test_positive_get_achievements(self, api_session):
+        response = api_session.get(
+            BASE_URL + 'achievements'
+        )
+        assert response.status_code == HTTPStatus.OK
+
+        body = response.json()
+        template = load_yaml("list_of_achievements.yml")
+        validate(body, template)
+
+        template_response =  {
+            "data": [
+        {
+            "slug": "beginning",
+            "is_reached": True
+        },
+        {
+            "slug": "out_of_battles",
+            "is_reached": False
+        },
+        {
+            "slug": "self_knockout",
+            "is_reached": True
+        },
+        {
+            "slug": "max_level",
+            "is_reached": True
+        },
+        {
+            "slug": "one_vs_seven",
+            "is_reached": False
+        },
+        {
+            "slug": "five_battles",
+            "is_reached": False
+        },
+        {
+            "slug": "three_defends",
+            "is_reached": True
+        }
+                    ]
+                        }
+
+        compare = DeepDiff(
+            template_response, body,
+            exclude_regex_paths=[
+                r"root\['data'\]\[\d+\]\['is_reached'\]"
+            ]
+        )
+        assert not compare, compare
+
+    def test_negative_get_achievements(self, api_session, check):
+        response = api_session.get(
+            BASE_URL + 'achievements',
+            params={'is_reached': 'hi'}
+        )
+
+        assert response.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
+
+        body = response.json()
+        parsed_message = eval(body['message'])
+
+        with check:
+            assert body['status'] == 'error'
+
+        with check:
+            assert parsed_message == [{'input': 'hi', 'loc': ('query', 'is_reached'),
+                                'msg': 'Input should be a valid boolean, unable to interpret input',
+                                'type': 'bool_parsing'}]
