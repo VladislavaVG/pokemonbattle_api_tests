@@ -1,0 +1,17 @@
+type: object
+additionalProperties: false
+properties:
+  data:
+    type: array
+    items:
+      type: object
+      properties:
+        slug:
+          type: string
+        is_reached:
+          type: boolean
+      additionalProperties: false
+      required:
+        - slug
+required:
+  - data
