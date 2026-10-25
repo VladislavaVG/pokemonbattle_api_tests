@@ -1,2 +1,2 @@
-my_trainer_id = '68680'
-my_name = "Vladislava"
+my_trainer_id = '26'
+my_name = "Влада"

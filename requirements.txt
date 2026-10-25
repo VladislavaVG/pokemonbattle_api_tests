@@ -1,3 +1,5 @@
+allure-pytest==2.16.2
+allure-python-commons==2.16.2
 attrs==26.1.0
 cachebox==5.2.3
 certifi==2026.7.22
