@@ -335,6 +335,9 @@ class TestPokemonBattle:
                 assert body['in_pokeball'] == 1
                 assert body['status'] == 1
 
+        else:
+            pytest.fail(f"Неожиданный результат битвы: {body['result']}")
+
 @allure.suite('Тесты Премиума')
 class TestPremium:
     @allure.title('Позитивный тест - оплата прошла успешно')
