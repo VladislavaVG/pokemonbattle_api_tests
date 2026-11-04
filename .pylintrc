@@ -1,0 +1,11 @@
+[MASTER]
+ignore=venv,tests,build,dist
+
+[MESSAGES CONTROL]
+disable=
+    C0114, # missing module docstring
+    C0116, # missing function or method docstring
+    C0115 # missing class docstring
+
+[FORMAT]
+max-line-length = 130

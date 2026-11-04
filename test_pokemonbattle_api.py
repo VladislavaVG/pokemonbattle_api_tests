@@ -521,10 +521,3 @@ class TestPremium:
 
         with allure.step('Проверка того, что количество записей в списке покупок не поменялось'):
             assert count_of_entries_1 == count_of_entries_2
-
-
-
-
-
-
-

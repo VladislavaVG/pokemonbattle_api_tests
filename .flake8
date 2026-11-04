@@ -1,0 +1,14 @@
+[flake8]
+max-line-length = 130
+
+exclude =
+    .git,
+    __pycaсhe__,
+    venv,
+    build,
+    dist
+
+ignore =
+    E122,
+    E126,
+    E128
