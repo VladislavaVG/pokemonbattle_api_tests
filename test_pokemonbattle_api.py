@@ -42,6 +42,7 @@ class TestTrainersGet:
                 assert body['data'] == 'Тренеры не найдены'
 
     @allure.title('Позитивный тест на поиск тренера по id')
+    @pytest.mark.api
     @pytest.mark.positive
     def test_positive_get_trainer_by_id(self,api_session):
 
@@ -118,6 +119,7 @@ class TestTrainersGet:
 class TestChangePokemonName:
 
     @allure.title('Тест на изменение имени покемона')
+    @pytest.mark.api
     @pytest.mark.positive
     def test_change_pokemon_name(self, api_session):
 
@@ -183,6 +185,7 @@ class TestBattle:
 class TestAchievements:
 
     @allure.title('Позитивный тест на получение ачивок')
+    @pytest.mark.api
     def test_positive_get_achievements(self, api_session):
 
         with allure.step('Отправка GET-запроса на получение списка ачивок'):
