@@ -101,7 +101,7 @@ e2e tests:
   rules:
     - when: always
   trigger:
-    project: python-auto-qa/workspaces/sirius/KBFCB/pokemonbattle_e2e_tests_playwright.git
+    project: python-auto-qa/workspaces/sirius/KBFCB/pokemonbattle_e2e_tests_playwright
     branch: develop
     strategy: depend
 
