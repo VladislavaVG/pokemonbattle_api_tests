@@ -13,6 +13,7 @@ from helpers.api_helpers import ApiSession
 
 load_dotenv()
 
+
 @pytest.fixture(scope='session')
 def api_session():
 
@@ -22,6 +23,7 @@ def api_session():
                 session.headers.update({'trainer_token': os.getenv('POKEMONBATTLE_TOKEN')})
 
                 yield ApiSession(session)
+
 
 @pytest.fixture()
 def prepare_and_clear_battle(api_session):
@@ -90,19 +92,17 @@ def prepare_and_clear_battle(api_session):
             json={"pokemon_id": pokemon_id}
         )
 
+
 @pytest.fixture()
 def cancel_premium_and_days(api_session):
 
     with allure.step('Отправка POST-запроса на отмену premium-подписки'):
-        response = api_session.post(
+        api_session.post(
             'https://lavka.pokemonbattle.ru/' + 'cancel_premium')
     days = random.randint(1, 999)
 
     yield days
 
     with allure.step('Отправка POST-запроса на отмену premium-подписки'):
-        response = api_session.post(
+        api_session.post(
             'https://lavka.pokemonbattle.ru/' + 'cancel_premium')
-
-
-
