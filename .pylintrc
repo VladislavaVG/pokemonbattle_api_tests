@@ -5,7 +5,13 @@ ignore=venv,tests,build,dist
 disable=
     C0114, # missing module docstring
     C0116, # missing function or method docstring
-    C0115 # missing class docstring
+    C0115, # missing class docstring
+    W0401,
+    W0622,
+    R0903,
+    W0123,
+    W0621,
+    C0103
 
 [FORMAT]
-max-line-length = 130
+max-line-length = 150

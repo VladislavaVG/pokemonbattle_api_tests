@@ -1,5 +1,5 @@
 [flake8]
-max-line-length = 130
+max-line-length = 150
 
 exclude =
     .git,
@@ -11,4 +11,8 @@ exclude =
 ignore =
     E122,
     E126,
-    E128
+    E128,
+    E251,
+    E127,
+    F405,
+    F403

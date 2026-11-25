@@ -5,6 +5,7 @@ import subprocess
 
 pytest_plugins = ['fixtures.api_fixtures']
 
+
 def pytest_addoption(parser):
     parser.addoption(
         '--html-report',
@@ -17,8 +18,8 @@ def pytest_addoption(parser):
 # вся тестовая сессия.
 # Здесь "session" это сессия самого pytest
 # subprocess отвечает за запуск команд операционной системы
+
+
 def pytest_sessionfinish(session):
     if session.config.getoption('--html-report'):
         subprocess.call(['allure', 'generate', '--clean', '--single-file', 'allure-results'])
-
-

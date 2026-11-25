@@ -1,10 +1,9 @@
 import json
 from http import HTTPStatus
-
+import time
 import allure
 from requests import Session
 
-import time
 
 class ApiSession:
     def __init__(self, session: Session):
@@ -22,10 +21,10 @@ class ApiSession:
                 body=f'Request:\n'
                      f'URL: {response.request.url}\n'
                      f'Headers: {json.dumps(dict(response.request.headers), indent=4, ensure_ascii=False)}\n'
-                     f'Body: {json.dumps(body, indent=4,ensure_ascii=False)}\n\n'
+                     f'Body: {json.dumps(body, indent=4, ensure_ascii=False)}\n\n'
                      f'Response:\n'
                      f'Status code: {response.status_code}\n'
-                     f'Headers: {json.dumps(dict(response.headers), indent=4,ensure_ascii=False)}\n'
+                     f'Headers: {json.dumps(dict(response.headers), indent=4, ensure_ascii=False)}\n'
                      f'Body: {json.dumps(response.json(), indent=4, ensure_ascii=False)}\n',
                 name='Детальная информация о запросе и ответе',
                 attachment_type=allure.attachment_type.TEXT,

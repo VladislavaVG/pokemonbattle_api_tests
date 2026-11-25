@@ -14,6 +14,7 @@ def load_yaml(filename: str) -> dict:
     with path.open(mode="r", encoding='utf-8') as file:
         return yaml.safe_load(file)
 
+
 def pokemons_knockout(api_session):
     response_before_knockout = api_session.get(
         BASE_URL + 'pokemons',
@@ -42,6 +43,7 @@ def pokemons_knockout(api_session):
         for i in body['data']:
             assert i['status'] == 0
 
+
 def create_new_pokemon(api_session):
     res = api_session.post(
         BASE_URL + 'pokemons',
@@ -58,6 +60,3 @@ def create_new_pokemon(api_session):
     id_pokemon = body['id']
 
     return id_pokemon
-
-
-

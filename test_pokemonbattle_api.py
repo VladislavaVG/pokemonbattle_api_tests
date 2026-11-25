@@ -18,7 +18,7 @@ class TestTrainersGet:
 
     @allure.title('Тест на поиск тренеров по городу')
     @pytest.mark.positive
-    def test_get_trainers_by_city(self,api_session):
+    def test_get_trainers_by_city(self, api_session):
         city = "Tokyo"
 
         with allure.step('Отправка GET-запроса на получение тренеров по '
@@ -42,8 +42,9 @@ class TestTrainersGet:
                 assert body['data'] == 'Тренеры не найдены'
 
     @allure.title('Позитивный тест на поиск тренера по id')
+    @pytest.mark.api
     @pytest.mark.positive
-    def test_positive_get_trainer_by_id(self,api_session):
+    def test_positive_get_trainer_by_id(self, api_session):
 
         with allure.step('Отправка GET-запроса на получение тренера по id'):
             response = api_session.get(
@@ -65,7 +66,7 @@ class TestTrainersGet:
 
     @allure.title('Негативный тест на поиск тренера по id')
     @pytest.mark.negative
-    def test_negative_get_trainer_by_id(self,api_session):
+    def test_negative_get_trainer_by_id(self, api_session):
         id = '-100'
 
         with allure.step('Отправка GET-запроса на получение тренера по '
@@ -114,10 +115,12 @@ class TestTrainersGet:
 
 # Задание 3
 
+
 @allure.suite('Тесты на ручку /pokemons')
 class TestChangePokemonName:
 
     @allure.title('Тест на изменение имени покемона')
+    @pytest.mark.api
     @pytest.mark.positive
     def test_change_pokemon_name(self, api_session):
 
@@ -157,6 +160,7 @@ class TestChangePokemonName:
         with allure.step('Проверка того, что имя покемона изменилось'):
             assert body['name'] == 'Бангкок'
 
+
 @allure.suite('Тесты на ручку /battle')
 class TestBattle:
 
@@ -179,10 +183,12 @@ class TestBattle:
         with allure.step('Проверка соответствия ответа схеме'):
             validate(body, template)
 
+
 @allure.suite('Тесты на ручку /achievements')
 class TestAchievements:
 
     @allure.title('Позитивный тест на получение ачивок')
+    @pytest.mark.api
     def test_positive_get_achievements(self, api_session):
 
         with allure.step('Отправка GET-запроса на получение списка ачивок'):
@@ -201,7 +207,7 @@ class TestAchievements:
         with allure.step('Проверка соответствия ответа схеме'):
             validate(body, template)
 
-        template_response =  {
+        template_response = {
             "data": [
         {
             "slug": "beginning",
@@ -271,6 +277,7 @@ class TestAchievements:
                                     'msg': 'Input should be a valid boolean, unable to interpret input',
                                     'type': 'bool_parsing'}]
 
+
 @allure.suite('Тесты прохождения битвы покемонов')
 class TestPokemonBattle:
     @allure.title('Битва покемонов - позитивный сценарий')
@@ -296,7 +303,7 @@ class TestPokemonBattle:
                 json={
                     "attacking_pokemon": attacking_pokemon_id,
                     "defending_pokemon": enemy_pokemon_id
-                    }
+                     }
             )
 
         body = response.json()
@@ -338,6 +345,7 @@ class TestPokemonBattle:
         else:
             pytest.fail(f"Неожиданный результат битвы: {body['result']}")
 
+
 @allure.suite('Тесты Премиума')
 class TestPremium:
     @allure.title('Позитивный тест - оплата прошла успешно')
@@ -359,7 +367,7 @@ class TestPremium:
                         "card_cvv": "125",
                         "secure_code": "56456"
                                     }
-                    }
+                }
             )
 
         body = response.json()
@@ -380,8 +388,7 @@ class TestPremium:
             assert response.status_code == HTTPStatus.OK
 
         with allure.step('Проверка наличия подписки'):
-            assert body['is_premium'] == True
-
+            assert body['is_premium'] is True
 
     @allure.title('Негативный тест - платеж не прошел - отклоненный платеж')
     @pytest.mark.parametrize('param, value, message',
@@ -407,8 +414,8 @@ class TestPremium:
                     "card_actual": "01/28",
                     "card_cvv": "125",
                     "secure_code": "56456"
-                           }
                 }
+        }
         body_json['details'][param] = value
 
         with allure.step('Отправка POST-запроса на оформление подписки'):
@@ -433,7 +440,7 @@ class TestPremium:
             assert response.status_code == HTTPStatus.OK
 
         with allure.step('Проверка отсутствия подписки'):
-            assert body['is_premium'] == False
+            assert body['is_premium'] is False
 
         with allure.step('Отправка GET-запроса на получение списка покупок моего тренера'):
             response = api_session.get(
@@ -507,7 +514,7 @@ class TestPremium:
             assert response.status_code == HTTPStatus.OK
 
         with allure.step('Проверка отсутствия подписки'):
-            assert body['is_premium'] == False
+            assert body['is_premium'] is False
 
         with allure.step('Отправка GET-запроса на получение списка покупок моего тренера после попытки оформить подписку'):
             response = api_session.get(
